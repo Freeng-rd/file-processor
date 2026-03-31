@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: file-processor
+  kafka:
+    bootstrap-servers: localhost:9093 # Убедитесь, что ваш Kafka брокер РЕАЛЬНО слушает на порту 9093
+    consumer:
+      group-id: file # Можете изменить, если старая группа "застряла" на старом смещении
+      auto-offset-reset: earliest # Чтобы прочитать сообщения, которые уже были отправлены (для отладки)
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        # Это важно: Spring должен знать, в какой класс десериализовать JSON
+        # Замените 'com.your.package.where.excelFile.is' на фактический пакет вашего класса ExcelFile
+        spring.json.trusted.packages: "com.file.uploader.*" # Если ExcelFile находится в com.file.uploader.model
+        spring.json.type.mapping: excelFile:com.file.uploader.model.ExcelFile # Или укажите точный путь, если несколько классов с одинаковым именем
+
+server:
+  port: 8083
